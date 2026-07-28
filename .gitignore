@@ -1,0 +1,21 @@
+# Виртуальное окружение
+env
+venv
+.venv
+
+# Кеш Python
+__pycache__
+.pyc
+
+# Временные файлы обработки и медиа
+temp_demucs
+demucs_output
+.mp3
+.wav
+.mp4
+!test.mp4  # если хотите оставить тестовый файл, либо уберите ! чтобы не заливать видео
+
+# Файлы IDE и системные
+.vscode
+.idea
+.DS_Store
