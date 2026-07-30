@@ -108,3 +108,4 @@ cfg.whisper_model_size = "large-v3"   # Сменить модель Whisper
 cfg.device = "cpu"                     # Работа без GPU
 cfg.max_speedup = 1.5                  # Лимит ускорения TTS
 ```
+# CodeRabbit Review 
