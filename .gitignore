@@ -1,21 +1,38 @@
-# Виртуальное окружение
-env
-venv
-.venv
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.egg
 
-# Кеш Python
-__pycache__
-.pyc
+# Virtual environments
+env/
+venv/
+.venv/
 
-# Временные файлы обработки и медиа
-temp_demucs
-demucs_output
-.mp3
-.wav
-.mp4
-!test.mp4  # если хотите оставить тестовый файл, либо уберите ! чтобы не заливать видео
+# Temporary processing files
+temp_*/
+demucs_output/
+*.mp3
+*.wav
+RESULT_*.mp4
+temp_mixed_audio.*
 
-# Файлы IDE и системные
-.vscode
-.idea
+# Media (test video tracked separately)
+!test.mp4
+
+# IDE & OS
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
+
+# Gradio cache
+.gradio/
+
+# Binary installers & tools (не хранить в Git)
+*.msix
+ffmpeg-master-latest-win64-gpl-shared/
+
+# Archives (legacy tests)
+archive/

@@ -1,0 +1,22 @@
+# Core ML
+# PyTorch устанавливается отдельно с поддержкой CUDA:
+#   pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# ASR (распознавание речи)
+faster-whisper>=1.0.0
+
+# Разделение вокала и музыки
+demucs>=4.0.0
+
+# Машинный перевод (MarianMT)
+transformers>=4.40.0
+sentencepiece>=0.2.0
+sacremoses>=0.1.0
+
+# Синтез речи и обработка аудио
+edge-tts>=6.1.0
+pydub>=0.25.1
+soundfile>=0.12.0
+
+# Web-интерфейс
+gradio>=4.0.0

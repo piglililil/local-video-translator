@@ -1,12 +1,8 @@
-Вот готовый, структирированный **README.md** файл для вашего проекта. Вы можете сохранить этот текст в файл `README.md` в корневой папке `E:\translate in real time\`.
-
----
-
 # 🎬 Local Video Translator & Dubbing (VOD)
 
 Локальное Python-приложение для автоматического перевода и дубляжа видеофайлов (аниме, сериалы, фильмы) с сохранением оригинальной фоновой музыки и шумов.
 
-Проект разработан с учетом работы на ограниченном аппаратном обеспечении (подходит для GPU с 6 ГБ VRAM уровня GTX 1060).
+Проект разработан с учётом работы на ограниченном аппаратном обеспечении (подходит для GPU с 6 ГБ VRAM уровня GTX 1060).
 
 ---
 
@@ -29,39 +25,40 @@
 
 ---
 
-## 🚀 Быстрый старт и Инструкция
+## 🚀 Быстрый старт
 
 ### 1. Подготовка окружения
 
-Убедитесь, что ваше виртуальное окружение активировано:
-
 ```cmd
 cd "E:\translate in real time"
+python -m venv env
 env\Scripts\activate
-
 ```
 
-### 2. Зависимости
-
-Если окружение собирается с нуля, основные пакеты устанавливаются командами:
+### 2. Установка зависимостей
 
 ```cmd
-# 1. PyTorch с поддержкой CUDA 12.1
+# PyTorch с CUDA 12.1
 pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
 
-# 2. Основные библиотеки конвейера
-pip install faster-whisper demucs transformers sentencepiece sacremoses edge-tts pydub soundfile
-
+# Основные зависимости
+pip install -r requirements.txt
 ```
 
 ### 3. Запуск перевода
 
-1. Положите исходный видеофайл в корень проекта под именем `test.mp4` (или укажите имя файла внутри `main_pipeline.py`).
-2. Запустите главный сценарий:
-
 ```cmd
+# По умолчанию обрабатывает test.mp4
 python main_pipeline.py
 
+# Или указать конкретный файл
+python main_pipeline.py path/to/video.mp4
+```
+
+### 4. Web-интерфейс (Gradio)
+
+```cmd
+python app.py
 ```
 
 ---
@@ -69,21 +66,45 @@ python main_pipeline.py
 ## 🔄 Как работает конвейер (Pipeline)
 
 1. **[1/5] Demucs:** Разделяет видео на `vocals.wav` (голос) и `no_vocals.wav` (музыка/эффекты).
-2. **[2/5] Whisper:** Анализирует `vocals.wav` и получает таймкоды каждой английской фразы.
-3. **[3/5] Helsinki-NLP:** Переводит распознанные фразы с английского на русский.
+2. **[2/5] Whisper:** Анализирует `vocals.wav` и извлекает таймкоды каждой фразы.
+3. **[3/5] Helsinki-NLP:** Переводит распознанные фразы на русский язык.
 4. **[4/5] Edge-TTS + PyDub:** Генерирует русские реплики и подгоняет их по скорости под время оригинала.
-5. **[5/5] FFmpeg:** Смешивает новый русский дубляж с фоновой музыкой и вшивает дорожку в готовое видео `RESULT_translated.mp4`.
+5. **[5/5] FFmpeg:** Смешивает русский дубляж с фоновой музыкой и вшивает дорожку в итоговое видео `RESULT_translated.mp4`.
 
-> **Примечание по VRAM:** После выполнения каждого шага происходит полная выгрузка нейросети из видеопамяти (`clear_vram()`), что предотвращает ошибки `Out of Memory` на 6 ГБ VRAM.
+> **Примечание по VRAM:** После каждого шага вызывается `unload_vram()` в блоке `finally`, что гарантирует освобождение видеопамяти даже при ошибках (ADR-0008).
 
 ---
 
 ## 📁 Структура проекта
 
-* `main_pipeline.py` — Главный исполняемый файл проекта.
-* `test_whisper.py` — Модуль тестирования ASR (Whisper).
-* `test_demucs.py` — Модуль тестирования разделения звука.
-* `test_translation.py` — Модуль тестирования перевода.
-* `test_tts.py` — Модуль тестирования синтеза речи.
-* `temp_demucs/` — Временные файлы разделенного аудио.
+```
+├── pipeline/                    # Модули конвейера
+│   ├── __init__.py
+│   ├── config.py                # Конфигурация и константы
+│   ├── vram.py                  # Управление VRAM (ADR-0008)
+│   ├── demucs_step.py           # Шаг 1: Demucs
+│   ├── whisper_step.py          # Шаг 2: Faster-Whisper ASR
+│   ├── translate_step.py        # Шаг 3: Helsinki-NLP перевод
+│   ├── tts_step.py              # Шаг 4: Edge-TTS синтез
+│   └── mux_step.py              # Шаг 5: FFmpeg сведение
+├── main_pipeline.py             # Точка входа (CLI)
+├── app.py                       # Web-интерфейс (Gradio)
+├── requirements.txt             # Зависимости
+├── archive/legacy_tests/        # Устаревшие standalone-тесты
+└── test.mp4                     # Тестовое видео
+```
 
+---
+
+## ⚙️ Конфигурация
+
+Все параметры собраны в `pipeline/config.py` в классе `Config`:
+
+```python
+from pipeline.config import Config
+
+cfg = Config()
+cfg.whisper_model_size = "large-v3"   # Сменить модель Whisper
+cfg.device = "cpu"                     # Работа без GPU
+cfg.max_speedup = 1.5                  # Лимит ускорения TTS
+```
