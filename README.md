@@ -109,3 +109,4 @@ cfg.device = "cpu"                     # Работа без GPU
 cfg.max_speedup = 1.5                  # Лимит ускорения TTS
 ```
 # CodeRabbit Review 
+## Audit Date: 30.07.2026 
